@@ -1,0 +1,89 @@
+# Parser preditivo
+
+Olhando para 1 símbolo da entrada, sabe que alternativa expandir.
+
+Dado s1 na entrada
+
+A -> B1 | B2 | B3 | ... | Bn
+
+Um parser sabe qual alternativa (entre B1 e Bn) reconhece P
+
+- Análises desse tipo são implementadas usando ferramentas
+- Para cada alternativa, precisamos saber quais os primeiros símbolos reconhecidos para cada alternativa
+
+- Precisamos calcular os conjuntos FIRST e FOLLOW da gramática
+
+- Algoritmo para cálculo do conjunto FIRST
+
+1) se a é um terminal, então FIRST(a) = {a}
+2) se X -> e, então FIRST(X)={E}
+3) Se A -> B C D então:
+    FIRST (A) = FIRST(B) - {E}
+
+OBS: E quer dizer vazio
+OBS2: é sempre mais fácil calculad de baixo pra cima
+---
+
+EXEMPLO:
+
+Com -> IF | Loop | ATRIB
+IF -> if E then Com
+Loop -> while E do Com | do Com while E
+ATRIB -> id:=E
+E -> 0 | 1
+
+
+FIRST(E) = {0, 1}
+FIRST(ATRIB) = {id}
+FIRST(Loop) = {while, do}
+FIRST(IF) = if
+FIRST(Com) = {if, while, do, id}
+
+PARSER DESCENDENTE RECURSIVO de Com
+
+Bool Com()
+    return IF() || Loop() || Atrib();
+
+* Parser Recursivo Preditivo
+- Elimina a recursão
+- Fatora
+- Calcula FIRST e FOLLOW
+- Implementa a gramática
+
+boolean Com()
+    CASE Next_Token() of
+        IF:
+            return IF()
+        WHILE:
+        DO:
+            return Loop()
+        ID:
+            return ATRIB()
+
+PROBLEMA: o que aparece na entrada quando -- -- gera vazio?
+
+A -> B d | e
+B -> b | E
+
+FIRST(B)={b, E}
+
+Se B gera E, aparece d na entrada, ou seja, d é o símbolo que SEGUE (follow) B
+
+
+ALGORITMO PARA O CÁLCULO DO CONJUNTO FOLLOW
+
+1) se S é a primeira regra da gramática
+    então FOLLOW(S) = {$}
+OBS: $ = EOF
+2) se
+    A -> B C
+   então
+    FOLLOW(B) = FIRST(C)
+3) se
+    A -> B C
+    ou
+    A -> B C D
+    D -> E
+   então
+    FOLLOW(C) = FOLLOW(A)
+   

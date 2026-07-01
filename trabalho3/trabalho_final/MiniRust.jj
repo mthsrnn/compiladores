@@ -1,0 +1,180 @@
+PARSER_BEGIN(MiniRust)
+import java.io.*;
+import ast.*;
+
+public class MiniRust {
+    public static void main(String args[]) throws Exception{
+        // abrir o arquivo passado por linha
+        // de comando contento o código em MiniRust:
+        FileInputStream fs = new FileInputStream(new File(args[0]));
+        // Instanciar o parser da linguagem MiniRust passando
+        // como argumento o arquivo contendo o código
+        // MiniRust a ser processado:
+        MiniRust parser = new MiniRust(fs);
+        // Chamar a primeira regra do parser que irá
+        // analisar o código e devolver a árvore sintática
+        Prog arvore = parser.RUST();
+        // passar a árvore para o gerador de código
+        // que deve gerar um arquivo com com o código
+        // alvo na linguagem Java:
+        geraCodigo(arvore, args[0])
+    }
+
+    public static void geraCodigo(Prog prog, String arquivo){
+        return 
+    }
+}
+
+PARSER_END(MiniRust)
+
+SKIP :
+{
+  " "
+| "\t"
+| "\n"
+| "\r"
+}
+
+TOKEN: {
+//tipos
+  <BOOL: "bool">
+| <FLOAT: "f32">  
+| <VOIDE: "void">
+//operadores
+| <SUM: "+">
+| <SUB: "-">  
+| <MUL: "*">
+| <DIV: "/">
+| <AND: "&&">
+| <OR: "||">
+| <LT: "<">
+| <GT: ">">
+| <ATRIB: "=">
+| <EQ: "==">
+// comandos
+| <MAIN: "main">
+| <FN: "fn">  
+| <LET: "let">
+| <APAR: "(">
+| <FPAR: ")">  
+| <BEGIN: "{">
+| <END: "}">
+| <SEP: ":">
+| <COMMA: ",">
+| <SCOL: ";">
+| <TRUE: "true">
+| <FALSE: "false">
+| <WHILE: "while">
+| <IF: "if">
+| <FOR: "for">
+| <RETURN: "return">
+| <TARROW: "->">
+| <PRINT: "println!">
+| <RFLOAT: "read_float">
+// operandos
+| <NUM : (["0"-"9"])+("."(["0"-"9"])+)?("E"(("+") | ("-"))?(["0"-"9"])+)?>
+| <IDE: ["a"-"z","A"-"Z"] ( ["a"-"z","A"-"Z","0"-"9"])*>
+}
+
+
+
+Prog Rust () :
+{ Main main = null; ArrayList<Fun> func = null;}
+{
+  main = Main() (func = Func())? 
+<EOF> 
+  { return new Prog(main, func); }
+}
+
+
+Main Main() :
+{ ArrayList<VarDecl> vars = null; ArrayList<Comando> coms = null; }
+{
+  <FN> <MAIN> <APAR> <FPAR> <BEGIN> vars = Vardecl() coms = Seqcomandos() <END>
+  { return new Main(vars, coms); }
+}
+
+ArrayList<VarDecl> Vardecl() :
+{ String type = null; Token var = null; ArrayList<VarDecl> vars = new ArayList<VarDecl>(); }
+{
+  ( <LET> var = <IDE> <SEP> type = Tipo() <SCOL> {vars.add(new VarDecl(type, var.image));}) *
+  { return vars; }
+}
+
+
+
+void Tipo() :
+{ Token type; }
+{
+   type = (<FLOAT> | <BOOL> | <VOIDE>)
+   { return type.image; }
+}
+
+
+void Seqcomandos() :
+{ ArrayList<Comando> coms = new ArrayList(Comando)(); }
+{
+  (coms.add( Comando() ))*
+  { return coms; }
+}
+
+
+void Comando() :
+{Comando com = null;}
+{
+    <IDE> ( <ATRIB> ( ( Exp() <SCOL> /*CAtribuicao*/ ) | ( <RFLOAT> <APAR> <FPAR> <SCOL>) /*ReadFloat*/) | ( <APAR> (ListaExp())? <FPAR> <SCOL> /*CChamadaFun*/) )
+    | <IF> Exp() <BEGIN> Seqcomandos() <END> <SCOL> // CIf
+    | <WHILE> Exp() <BEGIN> Seqcomandos() <END> <SCOL> // CWhile
+    | <RETURN> Exp() <SCOL> // CReturn
+    | (<PRINT> e = Exp() <SCOL> {com = new Print(0, e)})//  CPrint
+}
+
+
+void Exp() :
+{}
+{
+    <APAR> Exp() Op() Exp() <FPAR> | Fator()
+}
+
+void Fator() :
+{}
+{
+    //<IDE> | <IDE> <APAR> ListaExp() <FPAR> | <NUM> | <TRUE> | <FALSE>
+    <IDE> ( <APAR> ListaExp() <FPAR> )? | <NUM> | <TRUE> | <FALSE>
+}
+
+
+void Op() :
+{}
+{
+  <SUM>
+| <SUB>  
+| <MUL> 
+| <DIV> 
+| <AND> 
+| <OR>
+| <LT>
+| <GT>
+| <EQ>
+}
+
+
+void ListaExp() :
+{}
+{ 
+    //Exp() | ListaExp() <COMMA> Exp() 
+    Exp() (<COMMA> Exp())*
+}
+
+void Func() :
+{}
+{
+    (<FN> <IDE> <APAR> (ListaArg())? <FPAR> <TARROW> Tipo() <BEGIN> Vardecl() Seqcomandos() <END> )+
+}
+
+void ListaArg() :
+{}
+{ 
+    //<IDE> <SEP> Tipo() | ListaArg() <COMMA> <IDE> <SEP> Tipo()
+    <IDE> <SEP> Tipo() (<COMMA> <IDE> <SEP> Tipo())*
+}

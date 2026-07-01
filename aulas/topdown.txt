@@ -1,0 +1,64 @@
+2. Análise Sintática
+    2.1 Análise Top-Down
+
+    * Parser Descendente Recusrsivo
+    Técnica
+    Cada não-terminal da gramática vira um predicado (função booleana que retorna true se reconhecer a entrada e false, caso contrário.
+
+    - Sequências de símbolos são criadas usando o E lógico (&&)
+    - Alternativas são implementadas usando o OU lógico (||)
+    - Usamos a seguinte função para os tokens
+
+    Boolean tokens (T)
+        If (T == next_tokenID())
+            get_next_token()
+            return true
+        Else
+            return false
+
+    Problemas do parser descendente recursivo
+
+        1) Não reconhecealternativas que começam com o  mesmo símbolo
+
+        Ex:
+            Fator -> ID | ID[num]
+
+            boolean Fator()
+                return Token(Id) || ( Token(ID) && Token('c') && token(Num) && Token(']') )
+
+        SOLUÇÃO: FATORAR A GRAMÁTICA
+
+            A -> a B | a C
+
+            ->
+
+            A -> a A'
+            A' -> B | C
+
+
+            Fator -> ID Fator'
+            Fator' -> [num] | varSigma(vazio)
+            
+            Boolean Fator
+                return Token(ID) && FatorL()
+
+            Boolean FatorL
+                return ( Token('[']) && Token(num) && Token(']') ) || True
+
+
+        2) Não reconhece recursão à esquerda
+
+        Ex:
+            EXP -> EXP + num | num
+
+            Boolean EXP
+            return (EXP() && Token('+')... <- loop infinito de chamadas de EXP
+
+
+        SOLUÇÃO: eliminar recursão à esquerda
+            A -> C A´
+            A´ -> b A´ | vazio
+
+
+            EXP -> num EXPL
+            EXPL -> + num EXPL | vazio

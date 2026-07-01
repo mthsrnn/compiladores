@@ -1,0 +1,160 @@
+PARSER_BEGIN(MiniRust)
+import java.io.*;
+public class MiniRust {
+
+  public static void main(String args[]) throws ParseException,IOException {
+    
+ 	MiniRust analisador = new MiniRust(new FileInputStream(args[0]));
+ 	analisador.Rust();
+  }
+
+}
+
+PARSER_END(MiniRust)
+
+SKIP :
+{
+  " "
+| "\t"
+| "\n"
+| "\r"
+}
+
+TOKEN: {
+//tipos
+  <BOOL: "bool">
+| <FLOAT: "f32">  
+| <VOIDE: "void">
+//operadores
+| <SUM: "+">
+| <SUB: "-">  
+| <MUL: "*">
+| <DIV: "/">
+| <AND: "&&">
+| <OR: "||">
+| <LT: "<">
+| <GT: ">">
+| <ATRIB: "=">
+| <EQ: "==">
+// comandos
+| <MAIN: "main">
+| <FN: "fn">  
+| <LET: "let">
+| <APAR: "(">
+| <FPAR: ")">  
+| <BEGIN: "{">
+| <END: "}">
+| <SEP: ":">
+| <COMMA: ",">
+| <SCOL: ";">
+| <TRUE: "true">
+| <FALSE: "false">
+| <WHILE: "while">
+| <IF: "if">
+| <FOR: "for">
+| <RETURN: "return">
+| <TARROW: "->">
+| <PRINT: "println!">
+| <RFLOAT: "read_float">
+// operandos
+| <NUM : (["0"-"9"])+("."(["0"-"9"])+)?("E"(("+") | ("-"))?(["0"-"9"])+)?>
+| <IDE: ["a"-"z","A"-"Z"] ( ["a"-"z","A"-"Z","0"-"9"])*>
+}
+
+
+
+void Rust () :
+{}
+{
+  Main() (Func())?
+<EOF> 
+}
+
+
+void Main() :
+{}
+{
+  <FN> <MAIN> <APAR> <FPAR> <BEGIN> Vardecl() Seqcomandos() <END>
+}
+
+void Vardecl() :
+{}
+{
+  ( <LET> <IDE> <SEP> Tipo() <SCOL> ) *
+}
+
+
+
+void Tipo() :
+{}
+{
+   <FLOAT> | <BOOL> | <VOIDE>
+}
+
+
+void Seqcomandos() :
+{}
+{
+  (Comando())*
+}
+
+
+void Comando() :
+{}
+{
+    <IDE> ( <ATRIB> ( ( Exp() <SCOL> ) | ( <RFLOAT> <APAR> <FPAR> <SCOL>) ) | ( <APAR> (ListaExp())? <FPAR> <SCOL> ) )
+    | <IF> Exp() <BEGIN> Seqcomandos() <END> <SCOL>
+    | <WHILE> Exp() <BEGIN> Seqcomandos() <END> <SCOL>
+    | <RETURN> Exp() <SCOL>
+    | <PRINT> Exp() <SCOL>
+}
+
+
+void Exp() :
+{}
+{
+    <APAR> Exp() Op() Exp() <FPAR> | Fator()
+}
+
+void Fator() :
+{}
+{
+    //<IDE> | <IDE> <APAR> ListaExp() <FPAR> | <NUM> | <TRUE> | <FALSE>
+    <IDE> ( <APAR> ListaExp() <FPAR> )? | <NUM> | <TRUE> | <FALSE>
+}
+
+
+void Op() :
+{}
+{
+  <SUM>
+| <SUB>  
+| <MUL> 
+| <DIV> 
+| <AND> 
+| <OR>
+| <LT>
+| <GT>
+| <EQ>
+}
+
+
+void ListaExp() :
+{}
+{ 
+    //Exp() | ListaExp() <COMMA> Exp() 
+    Exp() (<COMMA> Exp())*
+}
+
+void Func() :
+{}
+{
+    (<FN> <IDE> <APAR> (ListaArg())? <FPAR> <TARROW> Tipo() <BEGIN> Vardecl() Seqcomandos() <END> )+
+}
+
+void ListaArg() :
+{}
+{ 
+    //<IDE> <SEP> Tipo() | ListaArg() <COMMA> <IDE> <SEP> Tipo()
+    <IDE> <SEP> Tipo() (<COMMA> <IDE> <SEP> Tipo())*
+}

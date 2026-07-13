@@ -13,4 +13,8 @@ public class CAtribuicao extends Comando{
 	  this.exp = exp;
 	} 
 
+@Override
+	public String geraJava() {
+    	return var + " = " + exp.geraJava() + ";\n";
+	}
 }

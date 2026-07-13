@@ -6,7 +6,7 @@ fn main ()
    let idade: f32;
 
    bebe = true;
-   fuma = true;
+   fuma = false;
    cheira = true;
    idade = read_float();
 

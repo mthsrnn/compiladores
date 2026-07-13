@@ -14,7 +14,7 @@ fn adriele (adri: f32, rxdxfx: f32) -> void {
     let dubois : f32;
 
     adrieleVar = adri;
-    dubois = rxdxfx
+    dubois = rxdxfx;
 
     if (dubois > adrieleVar) {
         while (dubois > adrieleVar) {

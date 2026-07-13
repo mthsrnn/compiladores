@@ -143,4 +143,4 @@ public class TokenMgrError extends Error
     this(LexicalErr(EOFSeen, lexState, errorLine, errorColumn, errorAfter, curChar), reason);
   }
 }
-/* JavaCC - OriginalChecksum=e3db2317eb43ef65a59e1b700b6bc0df (do not edit this line) */
+/* JavaCC - OriginalChecksum=0f2a8eea05f8e16829fe4aad2bb150f4 (do not edit this line) */

@@ -13,5 +13,18 @@ public class CIf extends Comando{
 	  this.exp = exp;
 	  this.bloco = bloco;
 	} 
+@Override
+	public String geraJava() {
 
+		String code = "";
+
+		code += "if (" + exp.geraJava() + ") {\n";
+
+		for (Comando c : bloco)
+			code += c.geraJava();
+
+		code += "}\n";
+
+		return code;
+	}
 }

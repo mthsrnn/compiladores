@@ -14,5 +14,13 @@ public class EOpExp extends Exp{
 	  this.arg2 = arg2;
 	  
 	} 
+@Override
+public String geraJava() {
 
+    return "(" +
+           arg1.geraJava() +
+           " " + op + " " +
+           arg2.geraJava() +
+           ")";
+}
 }

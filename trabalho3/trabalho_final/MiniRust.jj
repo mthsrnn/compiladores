@@ -1,4 +1,6 @@
 PARSER_BEGIN(MiniRust)
+
+import java.util.ArrayList;
 import java.io.*;
 import ast.*;
 
@@ -13,17 +15,55 @@ public class MiniRust {
         MiniRust parser = new MiniRust(fs);
         // Chamar a primeira regra do parser que irá
         // analisar o código e devolver a árvore sintática
-        Prog arvore = parser.RUST();
+        Prog arvore = parser.Rust();
         // passar a árvore para o gerador de código
         // que deve gerar um arquivo com com o código
         // alvo na linguagem Java:
-        geraCodigo(arvore, args[0])
-    }
+        geraCodigo(arvore, args[0]);
+    };
 
-    public static void geraCodigo(Prog prog, String arquivo){
-        return 
-    }
-}
+    public static void geraCodigo(Prog prog, String arquivo)  throws IOException {
+      PrintWriter out = new PrintWriter(new FileWriter(arquivo + ".java"));
+      out.print(prog.geraJava());
+      out.close();
+    };
+
+    /*
+      public static String gera_java(SimpleA arv)
+   {
+    String code = "class SimpleProg{\n";
+    code = code + "\tpublic static void main(String[] args) {\n" ;
+    code = code + gera_java_comandos(arv.comandos);
+    code = code + "\t}\n}";
+    return code;
+   }
+
+  public static String gera_java_comandos(ArrayList<Comando> comandos)
+  {  
+     String code = "";
+     for (Comando c : comandos) {
+           if (c instanceof Print)
+            {
+              code = code + "\t\tSystem.out.println(\"\" + " + stringExp(((Print)c).exp ) + ");\n";
+            }
+            else // SE NÃO É PRINT ENTÃO É UMA ATRIBUIÇÃPO
+            {
+              code = code + "\t\tint " + ((Atrib)c).id + " = " + stringExp(((Atrib)c).exp) + ";\n";
+            }
+        }
+     return code;
+  }
+
+  public static String stringExp(Exp e)
+       {
+          if (e instanceof Num)
+                return (((Num)e).num+"");
+          else return (((Var)e).var);
+
+       }
+
+       */
+};
 
 PARSER_END(MiniRust)
 
@@ -95,7 +135,7 @@ Main Main() :
 }
 
 ArrayList<VarDecl> Vardecl() :
-{ String type = null; Token var = null; ArrayList<VarDecl> vars = new ArayList<VarDecl>(); }
+{ String type = null; Token var = null; ArrayList<VarDecl> vars = new ArrayList<VarDecl>(); }
 {
   ( <LET> var = <IDE> <SEP> type = Tipo() <SCOL> {vars.add(new VarDecl(type, var.image));}) *
   { return vars; }
@@ -103,78 +143,102 @@ ArrayList<VarDecl> Vardecl() :
 
 
 
-void Tipo() :
+String Tipo() :
 { Token type; }
 {
-   type = (<FLOAT> | <BOOL> | <VOIDE>)
+    (type = <FLOAT> | type = <BOOL> | type = <VOIDE>)
    { return type.image; }
 }
 
 
-void Seqcomandos() :
-{ ArrayList<Comando> coms = new ArrayList(Comando)(); }
+ArrayList<Comando> Seqcomandos() :
+{ ArrayList<Comando> coms = new ArrayList<Comando>(); Comando com = null;}
 {
-  (coms.add( Comando() ))*
+  // ({coms.add( Comando() );})* 
+  (com = Comando() {coms.add( com );})*
   { return coms; }
 }
 
 
-void Comando() :
-{Comando com = null;}
+Comando Comando() :
+{Comando com = null; Token var = null; ArrayList<Exp> args = null; ArrayList<Comando> coms= null; Exp e = null;}
 {
-    <IDE> ( <ATRIB> ( ( Exp() <SCOL> /*CAtribuicao*/ ) | ( <RFLOAT> <APAR> <FPAR> <SCOL>) /*ReadFloat*/) | ( <APAR> (ListaExp())? <FPAR> <SCOL> /*CChamadaFun*/) )
-    | <IF> Exp() <BEGIN> Seqcomandos() <END> <SCOL> // CIf
-    | <WHILE> Exp() <BEGIN> Seqcomandos() <END> <SCOL> // CWhile
-    | <RETURN> Exp() <SCOL> // CReturn
-    | (<PRINT> e = Exp() <SCOL> {com = new Print(0, e)})//  CPrint
+    (var = <IDE> ( <ATRIB> ( (e = Exp() <SCOL> /*CAtribuicao*/ {com = new CAtribuicao(0, var.image, e);} )
+			  | ( <RFLOAT> <APAR> <FPAR> <SCOL>) /*ReadFloat*/ {com = new CReadInput(0, var.image);})
+		| ( <APAR> (args = ListaExp())? <FPAR> <SCOL> /*CChamadaFun*/ ) {com = new CChamadaFun(0, var.image, args);})
+    | <IF> e = Exp() <BEGIN> coms = Seqcomandos() <END> <SCOL> {com = new CIf(0, e, coms);}// CIf
+    | <WHILE> e = Exp() <BEGIN> coms = Seqcomandos() <END> <SCOL> {com = new CWhile(0, e, coms);} // CWhile
+    | <RETURN> e = Exp() <SCOL> {com = new CReturn(0, e);} // CReturn
+    | (<PRINT> e = Exp() <SCOL> {com = new CPrint(0, e);})) //  CPrint
+
+    { return com; }
 }
 
 
-void Exp() :
-{}
+Exp Exp() :
+{Exp e = null; Exp e1 = null; Exp e2 = null; String op = null;}
 {
-    <APAR> Exp() Op() Exp() <FPAR> | Fator()
+    ( ( <APAR> e1 = Exp() op = Op() e2 = Exp() <FPAR> {e = new EOpExp(op, e1, e2);} ) | (e = Fator()) )
+
+    { return e; }
 }
 
-void Fator() :
-{}
+Exp Fator() :
+{Exp e = null; Token var = null; ArrayList<Exp> args = null;}
 {
     //<IDE> | <IDE> <APAR> ListaExp() <FPAR> | <NUM> | <TRUE> | <FALSE>
-    <IDE> ( <APAR> ListaExp() <FPAR> )? | <NUM> | <TRUE> | <FALSE>
+    ( (var = <IDE> ( <APAR> args = ListaExp() <FPAR> {return new EChamadaFun(var.image, args);})? { e = new EVar(var.image); } )
+     | ( var = <NUM> {e = new EFloat(Float.parseFloat(var.image));} )
+     | ( <TRUE> { e = new ETrue();} )
+     | ( <FALSE> {e = new EFalse();} ) )
+
+    {return e;}
 }
 
 
-void Op() :
-{}
+
+
+String Op() :
+{Token op = null;}
 {
-  <SUM>
-| <SUB>  
-| <MUL> 
-| <DIV> 
-| <AND> 
-| <OR>
-| <LT>
-| <GT>
-| <EQ>
+( op = <SUM>
+| op = <SUB>  
+| op = <MUL> 
+| op = <DIV> 
+| op = <AND> 
+| op = <OR>
+| op = <LT>
+| op = <GT>
+| op = <EQ> )
+
+{return op.image;}
+
 }
 
 
-void ListaExp() :
-{}
-{ 
-    //Exp() | ListaExp() <COMMA> Exp() 
-    Exp() (<COMMA> Exp())*
-}
-
-void Func() :
-{}
+ArrayList<Exp> ListaExp() :
+{ArrayList<Exp> exps = new ArrayList<Exp>(); Exp exp = null;}
 {
-    (<FN> <IDE> <APAR> (ListaArg())? <FPAR> <TARROW> Tipo() <BEGIN> Vardecl() Seqcomandos() <END> )+
+   //Exp() | ListaExp() <COMMA> Exp() 
+    exp = Exp() {exps.add(exp);} (<COMMA> exp = Exp() {exps.add(exp);})*
+    { return exps; }
 }
 
-void ListaArg() :
-{}
+ArrayList<Fun> Func() :
+{Token id = null; ArrayList<ParamFormalFun> args = new ArrayList<ParamFormalFun>(); String returns = null; ArrayList<VarDecl> vars = null; ArrayList<Comando> coms = null; Fun func = null; ArrayList<Fun> funcs = new ArrayList<Fun>();}
+{
+    ( <FN> id = <IDE> <APAR> (args = ListaArg())? <FPAR> <TARROW> returns = Tipo() <BEGIN> vars = Vardecl() coms = Seqcomandos() <END> {func = new Fun(id.image, args, returns, vars, coms); funcs.add(func);})+
+
+    { return funcs; }
+}
+
+
+
+ArrayList<ParamFormalFun> ListaArg() :
+{ArrayList<ParamFormalFun> args = new ArrayList<ParamFormalFun>(); Token nome = null; String tipo = null;}
 { 
     //<IDE> <SEP> Tipo() | ListaArg() <COMMA> <IDE> <SEP> Tipo()
-    <IDE> <SEP> Tipo() (<COMMA> <IDE> <SEP> Tipo())*
+    nome = <IDE> <SEP> tipo = Tipo() {args.add(new ParamFormalFun(tipo, nome.image));} (<COMMA> nome = <IDE> <SEP> tipo = Tipo() {args.add(new ParamFormalFun(tipo, nome.image));})*
+    {return args;}
 }
+

@@ -11,4 +11,9 @@ public class EVar extends Exp{
 	  
 	} 
 
+	@Override
+	public String geraJava() {
+    return var;
+}
+
 }

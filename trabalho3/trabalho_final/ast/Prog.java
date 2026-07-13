@@ -10,5 +10,22 @@ public class Prog{
         this.main = main;
         this.fun = fun;
     }
+
+public String geraJava() {
+
+    String funs = "";
+
+    if (fun != null) {
+        for (Fun f : fun)
+            funs += f.geraJava();
+    }
+
+    return String.format(
+        "import java.util.Scanner;\n\npublic class MyProgram { \n\n%s\n\n%s\n}",
+        main.geraJava(),
+        funs
+    );
+
+}
 }
 

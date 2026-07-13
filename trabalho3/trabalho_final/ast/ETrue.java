@@ -9,4 +9,8 @@ public class ETrue extends Exp{
 	  
 	} 
 
+	@Override
+	public String geraJava() {
+		return "true";
+}
 }

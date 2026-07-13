@@ -7,8 +7,11 @@ public class EFloat extends Exp{
 	
 	public EFloat(float value)
 	{
-	  this.value = value;
+	  this.value =  value;
 	  
 	} 
-
+@Override
+public String geraJava() {
+    return "(float)" + Float.toString(value);
+}
 }

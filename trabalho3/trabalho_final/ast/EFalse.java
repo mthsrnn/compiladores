@@ -8,5 +8,8 @@ public class EFalse extends Exp{
 	  super();
 	  
 	} 
-
+ @Override
+ public String geraJava() {
+    return "false";
+}
 }

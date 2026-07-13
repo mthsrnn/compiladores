@@ -13,5 +13,24 @@ public class CChamadaFun extends Comando{
 	  this.fun = fun;
 	  this.args = args;
 	} 
+	@Override	
+	public String geraJava() {
 
+		String code = fun + "(";
+
+		if (args != null) {
+
+			for (int i = 0; i < args.size(); i++) {
+
+				code += args.get(i).geraJava();
+
+				if (i < args.size() - 1)
+					code += ", ";
+			}
+		}
+
+		code += ");\n";
+
+		return code;
+	}
 }

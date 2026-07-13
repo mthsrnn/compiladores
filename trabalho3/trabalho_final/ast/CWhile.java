@@ -14,4 +14,18 @@ public class CWhile extends Comando{
 	  this.bloco = bloco;
 	} 
 
+@Override
+public String geraJava() {
+
+    String code = "";
+
+    code += "while (" + exp.geraJava() + ") {\n";
+
+    for (Comando c : bloco)
+        code += c.geraJava();
+
+    code += "}\n";
+
+    return code;
+}
 }

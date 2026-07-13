@@ -1,7 +1,5 @@
 package ast;
 
-import java.util.ArrayList;
-
 public class CPrint extends Comando{
 	public int linha;
 	public Exp exp;
@@ -14,4 +12,8 @@ public class CPrint extends Comando{
 	  
 	} 
 
+	@Override
+	public String geraJava() {
+    	return "System.out.println(" + exp.geraJava() + ");\n";
+	}
 }

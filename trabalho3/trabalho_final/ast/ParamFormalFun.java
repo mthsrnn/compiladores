@@ -8,4 +8,10 @@ public class ParamFormalFun{
    	this.type = type;
    	this.var = var;
    }
+
+    public String geraJava() {
+
+        String tipoJava = Trad.tipoJava(this.type);
+        return tipoJava + " " + var;
+    }
 }

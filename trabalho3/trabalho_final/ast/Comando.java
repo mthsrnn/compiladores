@@ -1,4 +1,7 @@
 package ast;
 
+public abstract class Comando {
 
-public class Comando{}
+    public abstract String geraJava();
+
+}
